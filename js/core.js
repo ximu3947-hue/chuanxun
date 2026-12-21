@@ -1685,11 +1685,18 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < (window.__p
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
                     let replyText = '';
                     for (let t = 0; t < 6; t++) {
-                        const picked = replyPool[Math.floor(Math.random() * replyPool.length)];
+                        const picked = (typeof window.__weightedPick === 'function')
+                            ? window.__weightedPick(replyPool)
+                            : replyPool[Math.floor(Math.random() * replyPool.length)];
                         if (picked && String(picked).trim()) {
                             replyText = String(picked).trim();
                             break;
                         }
+                    }
+                    // 偶尔换成「你上次说…」
+                    if (replyText && i === 0 && typeof window.__rememberLine === 'function') {
+                        const _mem = window.__rememberLine();
+                        if (_mem) replyText = _mem;
                     }
                     if (!replyText && i === replyCount - 1) {
                         (function(){try{if(window._typingIndicatorAutoHideTimer){clearTimeout(window._typingIndicatorAutoHideTimer);window._typingIndicatorAutoHideTimer=null;}}catch(e){}var _tiW=document.getElementById('typing-indicator-wrapper');if(_tiW){var _tiInner=_tiW.querySelector('.typing-indicator');if(_tiInner){_tiInner.classList.add('hiding');setTimeout(function(){_tiW.style.display='none';if(_tiInner)_tiInner.classList.remove('hiding');},240);}else{_tiW.style.display='none';}}})();

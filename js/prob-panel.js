@@ -10,7 +10,8 @@
         sticker: 20,  // 带表情包
         emoji: 20,    // 带 emoji
         quote: 30,    // 引用上一句
-        persona: 30   // 换人格/换说法
+        persona: 30,  // 换人格/换说法
+        remember: 8   // 记得你说过
     };
     var META = [
         { k: 'poke',    name: '主动拍你一下',   d: '他回完话之后顺手戳你', min: 0, max: 30 },
@@ -19,7 +20,8 @@
         { k: 'sticker', name: '搭一张表情包',   d: '文字后面带个表情', min: 0, max: 100 },
         { k: 'emoji',   name: '插一个 Emoji',   d: '回复里混进小表情', min: 0, max: 100 },
         { k: 'quote',   name: '引用你上一句',   d: '带引用的样式回你', min: 0, max: 100 },
-        { k: 'persona', name: '换一种说法',     d: '偶尔换个语气、换个人格', min: 0, max: 100 }
+        { k: 'persona', name: '换一种说法',     d: '偶尔换个语气、换个人格', min: 0, max: 100 },
+        { k: 'remember', name: '记得你说过',   d: '用「你上次说…」的口气回你，从你的历史里捞', min: 0, max: 50 }
     ];
 
     var cfg = {};
