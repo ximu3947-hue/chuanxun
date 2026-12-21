@@ -1717,17 +1717,89 @@ function _parseFlexibleJSON(text) {
     return JSON.parse(repaired);
 }
 
+// 把带 "# 标题" 的字卡按标题重新切成分组（标题本身就当组名；同样的句子优先归到有标题的组）
+function _splitRepliesByHeading(list) {
+    if (!Array.isArray(list)) return null;
+    const HEAD = /^#{1,3}\s*(.+)$/;
+    const anyHeading = list.some(x => typeof x === 'string' && /^\s*#{1,3}\s*\S/.test(x));
+    if (!anyHeading) return null;
+
+    // 第一步：按标题切段
+    const segs = [];
+    let curName = null, buf = [];
+    for (const raw of list) {
+        if (typeof raw !== 'string') continue;
+        for (const line of raw.split('\n')) {
+            const t = line.trim();
+            if (!t) continue;
+            if (t.indexOf('data:image/') === 0 || t.length > 800) continue;
+            const m = t.match(HEAD);
+            if (m) {
+                const name = m[1].replace(/\s*#+\s*$/, '').trim();
+                if (name && name.length <= 40) {
+                    segs.push({ name: curName, items: buf });
+                    curName = name; buf = [];
+                    continue;
+                }
+            }
+            buf.push(t);
+        }
+    }
+    segs.push({ name: curName, items: buf });
+
+    // 第二步：有标题的组先占位（同样的句子留在标题组里）
+    const seen = Object.create(null);
+    const titled = [];
+    const byName = Object.create(null);
+    segs.forEach(seg => {
+        if (!seg.name) return;
+        if (!byName[seg.name]) { byName[seg.name] = { name: seg.name, items: [] }; titled.push(byName[seg.name]); }
+        const box = byName[seg.name];
+        seg.items.forEach(t => {
+            if (seen[t]) return;
+            seen[t] = 1; box.items.push(t);
+        });
+    });
+
+    // 第三步：剩下的算未分组
+    const un = [];
+    segs.forEach(seg => {
+        if (seg.name) return;
+        seg.items.forEach(t => {
+            if (seen[t]) return;
+            seen[t] = 1; un.push(t);
+        });
+    });
+
+    const out = [];
+    titled.forEach((g, i) => {
+        if (!g.items.length) return;
+        out.push({ id: 'rg' + Date.now() + '_' + i, name: g.name, color: GROUP_COLORS[i % GROUP_COLORS.length], items: g.items });
+    });
+    if (un.length) out.push({ id: 'rg' + Date.now() + '_u', name: '未分组', color: '#868E96', items: un });
+    return out.length ? out : null;
+}
+
 function _normalizeImportData(data) {
     if (!data || typeof data !== 'object') return data;
     const knownKeys = ['customReplies','customPokes','customStatuses','customMottos','customIntros','customEmojis',
                        'customReplyGroups','customPokeGroups','customStatusGroups','disabledDefaultReplies',
                        'announcementConfig','announcementText','announcementStatusPool'];
     const hasNewFormat = knownKeys.some(k => data[k] !== undefined && data[k] !== null);
-    if (hasNewFormat) return data;
-    if (Array.isArray(data)) {
-        return { customReplies: data };
+    let out = data;
+    if (!hasNewFormat && Array.isArray(data)) out = { customReplies: data };
+
+    // 字卡里带 # 标题的，按标题重新分组，标题就是组名
+    if (out && typeof out === 'object' && Array.isArray(out.customReplies)) {
+        const gs = _splitRepliesByHeading(out.customReplies);
+        if (gs) {
+            const flat = [];
+            gs.forEach(g => g.items.forEach(t => flat.push(t)));
+            out.customReplies = flat;
+            out.customReplyGroups = gs;
+        }
     }
-    return data;
+    return out;
 }
 
 function _showImportUI(data) {
