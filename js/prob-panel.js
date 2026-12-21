@@ -33,6 +33,8 @@
 
     /* 供 core.js 调用：返回 0~1 */
     window.__pc = function (k, fallback) {
+        var ov = (typeof window.__sceneOverride === 'function') ? window.__sceneOverride() : null;
+        if (ov && typeof ov[k] === 'number') return ov[k] / 100;
         var c = window.__probCfg || {};
         var v = c[k];
         if (typeof v !== 'number') v = (typeof fallback === 'number' ? fallback * 100 : 0);

@@ -1654,10 +1654,17 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < (window.__p
             (window.customReplyGroups || []).forEach(g => {
                 if (g.disabled && Array.isArray(g.items)) g.items.forEach(item => disabledGroupItemsOnce.add(item));
             });
-            const replyPoolOnce = customReplies
+            let replyPoolOnce = customReplies
                 .filter(r => !disabledItemsOnce.has(r) && !disabledGroupItemsOnce.has(r))
                 .map(r => String(r || '').trim())
                 .filter(Boolean);
+            // 场景切换：按场景限定字卡池
+            try {
+                if (typeof window.__sceneFilter === 'function') {
+                    const _scenePool = window.__sceneFilter(replyPoolOnce);
+                    if (_scenePool && _scenePool.length) replyPoolOnce = _scenePool;
+                }
+            } catch (e) {}
             if (!replyPoolOnce.length) {
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
                 return;

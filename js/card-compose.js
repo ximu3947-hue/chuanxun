@@ -6,6 +6,12 @@
     var withSpace = false;
     var activeGroup = null;
     var keyword = '';
+    var MINN = 1, MAXN = 5;              // 每次最少/最多拼几张
+    try {
+        var lm = JSON.parse(localStorage.getItem('CHAT_APP_V3_cc_limits') || '{}');
+        if (typeof lm.min === 'number' && lm.min >= 1) MINN = lm.min;
+        if (typeof lm.max === 'number' && lm.max >= 1) MAXN = lm.max;
+    } catch (e) {}
     var MAX_SHOW = 300;
 
     function el(id) { return document.getElementById(id); }
@@ -57,6 +63,10 @@
             '.cc-btn:disabled{opacity:.45}',
             '#cc-space{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary,#999);flex-shrink:0}',
             '#cc-space input{transform:scale(.9)}',
+            '#cc-limit{display:flex;align-items:center;gap:6px;padding:0 0 8px;font-size:11px;color:var(--text-secondary,#999)}',
+            '#cc-limit b{color:var(--accent-color,#b48c64);font-size:12px}',
+            '.cc-step{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border-color,#e5e5e5);background:var(--secondary-bg,#fff);color:var(--text-secondary,#888);font-size:13px;line-height:1;cursor:pointer;padding:0}',
+            '.cc-step:disabled{opacity:.35}',
             '#card-compose-btn.on{background:var(--accent-color,#b48c64)!important;color:#fff!important}'
         ].join('');
         document.head.appendChild(s);
@@ -75,6 +85,11 @@
             '  <div id="cc-chips"></div>',
             '  <div id="cc-list"></div>',
             '  <div id="cc-bar">',
+            '    <div id="cc-limit">',
+            '      <span>最少</span><button class="cc-step" id="cc-min-d">−</button><b id="cc-min-v">1</b><button class="cc-step" id="cc-min-u">+</button>',
+            '      <span style="margin-left:6px;">最多</span><button class="cc-step" id="cc-max-d">−</button><b id="cc-max-v">5</b><button class="cc-step" id="cc-max-u">+</button>',
+            '      <span style="margin-left:auto;color:#bbb;">张</span>',
+            '    </div>',
             '    <div id="cc-parts"></div>',
             '    <div id="cc-actions">',
             '      <label id="cc-space"><input type="checkbox" id="cc-space-cb">空一格</label>',
@@ -92,6 +107,10 @@
         el('cc-q').addEventListener('input', function () { keyword = this.value.trim(); renderList(); });
         el('cc-space-cb').onchange = function () { withSpace = this.checked; renderParts(); };
         el('cc-save').onclick = saveAsCard;
+        el('cc-min-d').onclick = function () { setLimit('min', MINN - 1); };
+        el('cc-min-u').onclick = function () { setLimit('min', MINN + 1); };
+        el('cc-max-d').onclick = function () { setLimit('max', MAXN - 1); };
+        el('cc-max-u').onclick = function () { setLimit('max', MAXN + 1); };
         el('cc-clear').onclick = function () { PARTS = []; renderParts(); };
         el('cc-send').onclick = sendNow;
         renderChips();
@@ -142,6 +161,10 @@
             d.onclick = function () {
                 var t = pool[+d.dataset.i];
                 if (t === undefined) return;
+                if (PARTS.length >= MAXN) {
+                    if (typeof showNotification === 'function') showNotification('最多拼 ' + MAXN + ' 张，先删一张或调高上限', 'info', 1800);
+                    return;
+                }
                 PARTS.push(String(t));
                 renderParts();
                 d.style.borderColor = 'var(--accent-color,#b48c64)';
@@ -155,8 +178,16 @@
         if (!box) return;
         var cnt = el('cc-count');
         if (cnt) cnt.textContent = PARTS.length + ' 段 / ' + joined().length + ' 字';
+        var miv = el('cc-min-v'), mav = el('cc-max-v');
+        if (miv) miv.textContent = MINN;
+        if (mav) mav.textContent = MAXN;
+        var md = el('cc-min-d'), mu = el('cc-min-u'), xd = el('cc-max-d'), xu = el('cc-max-u');
+        if (md) md.disabled = MINN <= 1;
+        if (mu) mu.disabled = MINN >= 10;
+        if (xd) xd.disabled = MAXN <= 1;
+        if (xu) xu.disabled = MAXN >= 10;
         if (!PARTS.length) {
-            box.innerHTML = '<div class="cc-hint">上面点字卡，一张一张接起来</div>';
+            box.innerHTML = '<div class="cc-hint">上面点字卡，一张一张接起来（' + MINN + '～' + MAXN + ' 张）</div>';
         } else {
             box.innerHTML = PARTS.map(function (t, i) {
                 return '<div class="cc-part"><span>' + String(t).replace(/</g, '&lt;') + '</span><button data-i="' + i + '">✕</button></div>';
@@ -171,13 +202,29 @@
             box.scrollLeft = box.scrollWidth;
         }
         var send = el('cc-send');
-        if (send) send.disabled = !PARTS.length;
+        if (send) {
+            send.disabled = PARTS.length < MINN;
+            send.textContent = (PARTS.length > 0 && PARTS.length < MINN) ? ('还差 ' + (MINN - PARTS.length) + ' 张') : '发送';
+        }
         var save = el('cc-save');
         if (save) save.disabled = !PARTS.length;
     }
 
     function joined() {
         return PARTS.join(withSpace ? ' ' : '');
+    }
+
+    function setLimit(which, v) {
+        v = Math.max(1, Math.min(10, v));
+        if (which === 'min') {
+            if (v > MAXN) MAXN = v;
+            MINN = v;
+        } else {
+            if (v < MINN) MINN = v;
+            MAXN = v;
+        }
+        try { localStorage.setItem('CHAT_APP_V3_cc_limits', JSON.stringify({ min: MINN, max: MAXN })); } catch (e) {}
+        renderParts();
     }
 
     function norm(t) {
