@@ -1616,7 +1616,7 @@ if (!isBatchMode && type === 'normal') {
                 _updateReadReceiptsDOM(); throttledSaveData();
             }
 
-if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
+if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < (window.__pc ? window.__pc('persona',0.3) : 0.3)) {
                 const currentPool = [
                     ...partnerPersonas
                 ];
@@ -1633,13 +1633,13 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                      throttledSaveData();
                 }
             }
-            if (Math.random() < 0.03) {
+            if (Math.random() < (window.__pc ? window.__pc('poke',0.03) : 0.03)) {
                 // ── 对方拍一拍：调用提取的通用函数（同时供 /测试拍一拍 指令使用）──
                 if (typeof window._triggerPartnerPoke === 'function') window._triggerPartnerPoke();
                 return;
             }
 
-            const replyCount = Math.random() < 0.75 ? 1: (Math.random() < 0.95 ? 2: 3);
+            const replyCount = Math.random() < (window.__pc ? window.__pc('r2',0.75) : 0.75) ? 1: (Math.random() < (window.__pc ? window.__pc('r3',0.95) : 0.95) ? 2: 3);
             if (!customReplies || customReplies.length === 0) {
                 showNotification('回复库为空，请先到「自定义回复」中添加内容', 'info', 3500);
                 return;
@@ -1695,11 +1695,11 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         if (raw) disabledStickerItems = new Set(JSON.parse(raw));
                     } catch (e) {}
                     const enabledStickerPool = (stickerLibrary || []).filter(s => !disabledStickerItems.has(s));
-                    const shouldSendSticker = enabledStickerPool.length > 0 && Math.random() < 0.2;
+                    const shouldSendSticker = enabledStickerPool.length > 0 && Math.random() < (window.__pc ? window.__pc('sticker',0.2) : 0.2);
 
                     let finalText = replyText;
                     let separateEmoji = null;
-                    if (customEmojis && customEmojis.length > 0 && Math.random() < 0.2) {
+                    if (customEmojis && customEmojis.length > 0 && Math.random() < (window.__pc ? window.__pc('emoji',0.2) : 0.2)) {
                         const emoji = customEmojis[Math.floor(Math.random() * customEmojis.length)];
                         if (settings.emojiMixEnabled !== false) {
                             finalText = Math.random() < 0.5
@@ -1718,7 +1718,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         status: 'received',
                         favorited: false,
                         note: null,
-                        replyTo: (i === 0 && recentUserMsgs.length > 0 && Math.random() < 0.3)
+                        replyTo: (i === 0 && recentUserMsgs.length > 0 && Math.random() < (window.__pc ? window.__pc('quote',0.3) : 0.3))
                             ? (function(){ const m = recentUserMsgs[Math.floor(Math.random() * recentUserMsgs.length)]; return { id: m.id, text: m.text, sender: m.sender }; })()
                             : null,
                         type: 'normal'
