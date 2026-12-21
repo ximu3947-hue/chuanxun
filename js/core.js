@@ -1665,6 +1665,18 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < (window.__p
                     if (_scenePool && _scenePool.length) replyPoolOnce = _scenePool;
                 }
             } catch (e) {}
+            // 接话：按你刚说的话挑相关的那组
+            try {
+                if (typeof window.__intentPool === 'function') {
+                    const _lastUser = window.__lastUserText ? window.__lastUserText() : '';
+                    if (typeof window.__dropEcho === 'function' && _lastUser) {
+                        replyPoolOnce = window.__dropEcho(replyPoolOnce, _lastUser);
+                    }
+                    const _matched = window.__intentPool(replyPoolOnce, _lastUser);
+                    const _pm = (window.__pc ? window.__pc('match', 0.7) : 0.7);
+                    if (_matched && Math.random() < _pm) replyPoolOnce = _matched;
+                }
+            } catch (e) {}
             if (!replyPoolOnce.length) {
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
                 return;

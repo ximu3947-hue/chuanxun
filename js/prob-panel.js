@@ -11,7 +11,8 @@
         emoji: 20,    // 带 emoji
         quote: 30,    // 引用上一句
         persona: 30,  // 换人格/换说法
-        remember: 8   // 记得你说过
+        remember: 8,  // 记得你说过
+        match: 70     // 接你的话
     };
     var META = [
         { k: 'poke',    name: '主动拍你一下',   d: '他回完话之后顺手戳你', min: 0, max: 30 },
@@ -21,7 +22,8 @@
         { k: 'emoji',   name: '插一个 Emoji',   d: '回复里混进小表情', min: 0, max: 100 },
         { k: 'quote',   name: '引用你上一句',   d: '带引用的样式回你', min: 0, max: 100 },
         { k: 'persona', name: '换一种说法',     d: '偶尔换个语气、换个人格', min: 0, max: 100 },
-        { k: 'remember', name: '记得你说过',   d: '用「你上次说…」的口气回你，从你的历史里捞', min: 0, max: 50 }
+        { k: 'remember', name: '记得你说过',   d: '用「你上次说…」的口气回你，从你的历史里捞', min: 0, max: 50 },
+        { k: 'match',    name: '接你的话',     d: '按你刚说的内容挑相关的字卡组，越高越"对上"', min: 0, max: 100 }
     ];
 
     var cfg = {};

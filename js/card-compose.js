@@ -95,7 +95,8 @@
             '      <label id="cc-space"><input type="checkbox" id="cc-space-cb">空一格</label>',
             '      <button class="cc-btn ghost" id="cc-clear">清空</button>',
             '      <button class="cc-btn ghost" id="cc-save">存成字卡</button>',
-            '      <button class="cc-btn main" id="cc-send">发送</button>',
+            '      <button class="cc-btn ghost" id="cc-send-me">我来发</button>',
+            '      <button class="cc-btn main" id="cc-send">让他说</button>',
             '    </div>',
             '  </div>',
             '</div>'
@@ -112,7 +113,8 @@
         el('cc-max-d').onclick = function () { setLimit('max', MAXN - 1); };
         el('cc-max-u').onclick = function () { setLimit('max', MAXN + 1); };
         el('cc-clear').onclick = function () { PARTS = []; renderParts(); };
-        el('cc-send').onclick = sendNow;
+        el('cc-send').onclick = function () { sendNow(false); };
+        el('cc-send-me').onclick = function () { sendNow(true); };
         renderChips();
         renderList();
         renderParts();
@@ -202,10 +204,13 @@
             box.scrollLeft = box.scrollWidth;
         }
         var send = el('cc-send');
+        var short = PARTS.length > 0 && PARTS.length < MINN;
         if (send) {
             send.disabled = PARTS.length < MINN;
-            send.textContent = (PARTS.length > 0 && PARTS.length < MINN) ? ('还差 ' + (MINN - PARTS.length) + ' 张') : '发送';
+            send.textContent = short ? ('还差 ' + (MINN - PARTS.length) + ' 张') : '让他说';
         }
+        var me = el('cc-send-me');
+        if (me) { me.disabled = PARTS.length < MINN; me.textContent = '我来发'; }
         var save = el('cc-save');
         if (save) save.disabled = !PARTS.length;
     }
@@ -253,9 +258,42 @@
         }
     }
 
-    function sendNow() {
+    function sendNow(asMe) {
         var text = joined().trim();
         if (!text) return;
+        if (!asMe && typeof addMessage === 'function') {
+            // 让他说：作为收到的消息插进来，还装一下打字
+            var name = (function () { try { return settings.partnerName || '对方'; } catch (e) { return '对方'; } })();
+            try {
+                var ti = document.getElementById('typing-indicator-wrapper');
+                if (ti) ti.style.display = '';
+            } catch (e) {}
+            var delay = 500 + Math.random() * 700;
+            closePanel();
+            setTimeout(function () {
+                try {
+                    addMessage({
+                        id: Date.now(),
+                        sender: name,
+                        text: text,
+                        timestamp: new Date(),
+                        status: 'received',
+                        favorited: false,
+                        note: null,
+                        type: 'normal'
+                    });
+                    if (typeof playSound === 'function') playSound('message');
+                    if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(name, text);
+                } catch (e) {}
+                try {
+                    var ti2 = document.getElementById('typing-indicator-wrapper');
+                    if (ti2) ti2.style.display = 'none';
+                } catch (e) {}
+            }, delay);
+            PARTS = [];
+            renderParts();
+            return;
+        }
         var input = el('message-input');
         var sendBtn = el('send-btn');
         if (!input || !sendBtn) { alert('找不到输入框'); return; }
@@ -265,7 +303,7 @@
         PARTS = [];
         renderParts();
         closePanel();
-        if (typeof showNotification === 'function') showNotification('拼好的发出去了', 'success', 1600);
+        if (typeof showNotification === 'function') showNotification('发出去了', 'success', 1600);
     }
 
     function openPanel() {
