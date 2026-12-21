@@ -166,7 +166,10 @@
         if (stamp === new Date().toDateString()) return;
 
         var text = pickFromGroups(['日常关心', '回应在干嘛', '称呼类', '极简单字']);
-        if (!text) return;
+        if (!text) {
+            var FB = ['你回来了', '等你好久了', '刚还在想你'];
+            text = FB[Math.floor(Math.random() * FB.length)];
+        }
         localStorage.setItem(CKEY, new Date().toDateString());
         say(text);
     }
@@ -180,5 +183,16 @@
     setInterval(run, 5 * 60 * 1000);
 
     window.__followups = load;
+    window.__debugComeback = function () {
+        var all = msgs().filter(function (m) { return m && m.type !== 'system'; });
+        var last = all[all.length - 1];
+        return {
+            gapH: last ? ((Date.now() - new Date(last.timestamp).getTime()) / 3600000).toFixed(1) : 'no-msg',
+            ckey: localStorage.getItem(CKEY),
+            groups: groups().map(function (g) { return g.name; }),
+            replies: replies().length,
+            picked: pickFromGroups(['日常关心', '回应在干嘛', '称呼类', '极简单字'])
+        };
+    };
     window.__runFollowups = run;
 })();
