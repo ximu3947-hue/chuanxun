@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>清空字卡</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#fffdf9,#fbf6ee);font-family:-apple-system,"PingFang SC",sans-serif;color:#4a4034}
+  .box{width:100%;max-width:420px;padding:0 22px;text-align:center}
+  h1{font-size:20px;letter-spacing:2px;margin:0 0 8px}
+  .sub{font-size:13px;color:#9b8b78;line-height:1.8;margin-bottom:22px}
+  .panel{background:#fff;border-radius:18px;padding:20px 18px;box-shadow:0 8px 28px rgba(180,150,110,.14);font-size:14px;line-height:2}
+  .num{color:#d1789b;font-weight:700;font-size:17px}
+  .btn{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:16px;
+    background:#d9b98a;color:#fff;font-size:15px;letter-spacing:1px;font-family:inherit}
+  .btn:disabled{opacity:.5}
+  .tip{margin-top:14px;font-size:12px;color:#b0a08c;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>清空字卡</h1>
+  <div class="sub">只会删字卡（连同字卡分组）<br>聊天记录、表情、其他设置都保留</div>
+  <div class="panel" id="panel">正在读取…</div>
+  <button class="btn" id="go" disabled>清除</button>
+  <div class="tip">清完回传讯刷新一下，字卡就是空的了</div>
+</div>
+<script>
+(function(){
+  var PFX = 'CHAT_APP_V3_', SID = null, N = 0, G = 0;
+  localforage.config({ driver:[localforage.INDEXEDDB, localforage.WEBSQL, localforage.LOCALSTORAGE],
+    name:'ChatApp_V3', version:1.0, storeName:'chat_data', description:'Storage for Chat App V3' });
+  function k(b){ return PFX + SID + '_' + b; }
+
+  function show(html){ document.getElementById('panel').innerHTML = html; }
+
+  (async function init(){
+    try{
+      var last = await localforage.getItem(PFX+'lastSessionId');
+      var list = (await localforage.getItem(PFX+'sessionList')) || [];
+      var ids = list.map(function(s){ return s && s.id; });
+      SID = (last && ids.indexOf(last) > -1) ? last : (ids[0] || null);
+      if(!SID){ show('没读到传讯的数据，请先打开传讯进去一次'); return; }
+      var r = (await localforage.getItem(k('customReplies'))) || [];
+      var g = (await localforage.getItem(k('customReplyGroups'))) || [];
+      N = r.length; G = (g||[]).length;
+      if(!N && !G){ show('现在是 <span class="num">0</span> 条字卡，已经空了'); return; }
+      show('现在有 <span class="num">'+N+'</span> 条字卡<br>分成 <span class="num">'+G+'</span> 组');
+      document.getElementById('go').disabled = false;
+    }catch(e){ show('读取失败：'+e.message); }
+  })();
+
+  document.getElementById('go').addEventListener('click', async function(){
+    var btn = this; btn.disabled = true; btn.textContent = '正在清…';
+    try{
+      await localforage.setItem(k('customReplies'), []);
+      await localforage.setItem(k('customReplyGroups'), []);
+      try{
+        Object.keys(localStorage).forEach(function(key){
+          if(/customReplies|customReplyGroups/.test(key)) localStorage.removeItem(key);
+        });
+      }catch(e){}
+      show('清空了 <span class="num">'+N+'</span> 条字卡<br>聊天记录和表情都还在');
+      btn.textContent = '完成';
+    }catch(e){
+      show('清除失败：'+e.message);
+      btn.disabled = false; btn.textContent = '重试';
+    }
+  });
+})();
+</script>
+</body>
+</html>
