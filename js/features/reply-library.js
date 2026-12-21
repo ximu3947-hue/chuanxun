@@ -187,6 +187,13 @@ function renderReplyLibraryRaf() {
 
 function renderReplyLibrary() {
     if (currentMajorTab === 'announcement') return;
+    if (_tabHasGroups()) {
+        _sanitizeReplyGroups();
+        if (_activeGroupFilter && _activeGroupFilter !== 'ungrouped') {
+            const gs = _getGroupCtx().groups || [];
+            if (!gs.some(g => String(g.id) === String(_activeGroupFilter))) _activeGroupFilter = null;
+        }
+    }
     const list = document.getElementById('custom-replies-list');
     const titleEl = document.getElementById('cr-modal-title');
     if (!list) return;
@@ -1717,6 +1724,28 @@ function _parseFlexibleJSON(text) {
     return JSON.parse(repaired);
 }
 
+// 修一下分组：补 id/颜色、丢掉一个都对不上的空组；如果全空但字卡里有 # 标题，就按标题重建
+function _sanitizeReplyGroups() {
+    const ctx = _getGroupCtx();
+    if (!Array.isArray(ctx.groups)) return false;
+    const items = Array.isArray(ctx.items) ? ctx.items : [];
+    const set = new Set(items);
+    let changed = false;
+    const now = Date.now();
+    ctx.groups.forEach((g, i) => {
+        if (!g.id) { g.id = 'g' + now + '_' + i; changed = true; }
+        if (!g.color) { g.color = GROUP_COLORS[i % GROUP_COLORS.length]; changed = true; }
+        if (!Array.isArray(g.items)) { g.items = []; changed = true; }
+    });
+    const kept = ctx.groups.filter(g => g.items.some(t => set.has(t)));
+    if (kept.length !== ctx.groups.length) { ctx.groups.length = 0; kept.forEach(g => ctx.groups.push(g)); changed = true; }
+    if (!kept.length && items.length) {
+        const gs = _splitRepliesByHeading(items);
+        if (gs && gs.length) { gs.forEach(g => ctx.groups.push(g)); changed = true; }
+    }
+    return changed;
+}
+
 // 把带 "# 标题" 的字卡按标题重新切成分组（标题本身就当组名；同样的句子优先归到有标题的组）
 function _splitRepliesByHeading(list) {
     if (!Array.isArray(list)) return null;
@@ -1841,7 +1870,17 @@ function _showImportUI(data) {
             let totalAdded = 0;
             if (overwrite) {
                 selected.forEach(m => {
-                    if (m.key === 'customReplies')         { customReplies               = data.customReplies;       totalAdded += data.customReplies.length; }
+                    if (m.key === 'customReplies')         {
+                        customReplies = data.customReplies;
+                        totalAdded += data.customReplies.length;
+                        // 主字卡里带 # 标题的话，分组一起带进来，不用再单独勾「字卡分组」
+                        if (Array.isArray(data.customReplyGroups) && data.customReplyGroups.length) {
+                            window.customReplyGroups = data.customReplyGroups;
+                        } else {
+                            const _gs = _splitRepliesByHeading(customReplies);
+                            if (_gs) window.customReplyGroups = _gs;
+                        }
+                    }
                     else if (m.key === 'customPokes')      { customPokes                 = data.customPokes;         totalAdded += data.customPokes.length; }
                     else if (m.key === 'customStatuses')   { customStatuses              = data.customStatuses;      totalAdded += data.customStatuses.length; }
                     else if (m.key === 'customMottos')     { customMottos                = data.customMottos;        totalAdded += data.customMottos.length; }
@@ -1869,6 +1908,13 @@ function _showImportUI(data) {
                         const before = customReplies.length;
                         customReplies = deduplicateContentArray([...customReplies, ...data.customReplies], CONSTANTS.REPLY_MESSAGES).result;
                         totalAdded += customReplies.length - before;
+                        if (Array.isArray(data.customReplyGroups) && data.customReplyGroups.length) {
+                            const had = new Set((window.customReplyGroups || []).map(g => g.name));
+                            data.customReplyGroups.forEach(g => { if (!had.has(g.name)) (window.customReplyGroups = window.customReplyGroups || []).push(g); });
+                        } else {
+                            const _gs = _splitRepliesByHeading(customReplies);
+                            if (_gs) window.customReplyGroups = _gs;
+                        }
                     } else if (m.key === 'customPokes') {
                         const before = customPokes.length;
                         customPokes = deduplicateContentArray([...customPokes, ...data.customPokes]).result;
