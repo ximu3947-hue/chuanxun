@@ -963,26 +963,64 @@ function _batchToggleDisableStickers() {
 }
 
 function _runDedup() {
-    let totalRemoved = 0;
-    const crDedup = deduplicateContentArray(customReplies, CONSTANTS.REPLY_MESSAGES);
-    customReplies = crDedup.result; totalRemoved += crDedup.removedCount;
-    const cpDedup = deduplicateContentArray(customPokes);
-    customPokes = cpDedup.result; totalRemoved += cpDedup.removedCount;
-    const csDedup = deduplicateContentArray(customStatuses);
-    customStatuses = csDedup.result; totalRemoved += csDedup.removedCount;
-    const cmDedup = deduplicateContentArray(customMottos);
-    customMottos = cmDedup.result; totalRemoved += cmDedup.removedCount;
-    const ciDedup = deduplicateContentArray(customIntros);
-    customIntros = ciDedup.result; totalRemoved += ciDedup.removedCount;
-    const preEmoji = customEmojis.length;
-    customEmojis = [...new Set(customEmojis)];
-    totalRemoved += (preEmoji - customEmojis.length);
-    if (totalRemoved > 0) {
-        throttledSaveData(); renderReplyLibrary();
-        showNotification(`🧹 共清理了 ${totalRemoved} 条重复内容`, 'success');
-    } else {
-        showNotification('✨ 没有重复内容', 'info');
+    // 先算清楚有多少重复，让用户决定
+    const prevReplies = deduplicateContentArray(customReplies, CONSTANTS.REPLY_MESSAGES);
+    const prevPokes   = deduplicateContentArray(customPokes);
+    const prevStat    = deduplicateContentArray(customStatuses);
+    const prevMottos  = deduplicateContentArray(customMottos);
+    const prevIntros  = deduplicateContentArray(customIntros);
+    const prevEmoji   = customEmojis.length - new Set(customEmojis).size;
+    const dupTotal = prevReplies.removedCount + prevPokes.removedCount + prevStat.removedCount
+                   + prevMottos.removedCount + prevIntros.removedCount + prevEmoji;
+
+    // 分组内部自身的重复
+    let groupDup = 0;
+    if (typeof customReplyGroups !== 'undefined' && Array.isArray(customReplyGroups)) {
+        customReplyGroups.forEach(g => {
+            if (Array.isArray(g.items)) groupDup += g.items.length - new Set(g.items).size;
+        });
     }
+
+    if (dupTotal === 0) {
+        showNotification(groupDup > 0 ? '✨ 字卡没有重复，分组里有少量重复项，已顺手清掉' : '✨ 没有重复内容', 'info');
+        if (groupDup > 0) { _cleanGroupItemDuplicates(); throttledSaveData(); renderReplyLibrary(); }
+        return;
+    }
+
+    const before = customReplies.length;
+    const after = prevReplies.result.length;
+    if (!confirm(`扫到 ${dupTotal} 条完全重复的内容（主字卡 ${prevReplies.removedCount} 条：${before} → ${after}）。\n合并后同样的句子只留一条，分组不会丢。\n确定合并吗？`)) return;
+
+    customReplies = prevReplies.result;
+    customPokes    = prevPokes.result;
+    customStatuses = prevStat.result;
+    customMottos   = prevMottos.result;
+    customIntros   = prevIntros.result;
+    customEmojis   = [...new Set(customEmojis)];
+
+    const cleaned = _cleanGroupItemDuplicates();
+    throttledSaveData();
+    renderReplyLibrary();
+    showNotification(`🧹 清理了 ${dupTotal} 条重复${cleaned ? `，分组里另有 ${cleaned} 条` : ''}`, 'success');
+}
+
+// 分组 items 内部去重（不影响组名、颜色、顺序）
+function _cleanGroupItemDuplicates() {
+    let n = 0;
+    if (typeof customReplyGroups !== 'undefined' && Array.isArray(customReplyGroups)) {
+        customReplyGroups.forEach(g => {
+            if (!Array.isArray(g.items)) return;
+            const seen = new Set();
+            const out = [];
+            g.items.forEach(t => {
+                const k = normalizeStringStrict(t);
+                if (!seen.has(k)) { seen.add(k); out.push(t); }
+            });
+            n += g.items.length - out.length;
+            g.items = out;
+        });
+    }
+    return n;
 }
 
 function _showGroupManager() {

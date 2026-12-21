@@ -77,9 +77,9 @@
             '  <div id="cc-bar">',
             '    <div id="cc-parts"></div>',
             '    <div id="cc-actions">',
-            '      <label id="cc-space"><input type="checkbox" id="cc-space-cb">短句间空一格</label>',
-            '      <button class="cc-btn ghost" id="cc-undo">撤销</button>',
+            '      <label id="cc-space"><input type="checkbox" id="cc-space-cb">空一格</label>',
             '      <button class="cc-btn ghost" id="cc-clear">清空</button>',
+            '      <button class="cc-btn ghost" id="cc-save">存成字卡</button>',
             '      <button class="cc-btn main" id="cc-send">发送</button>',
             '    </div>',
             '  </div>',
@@ -91,7 +91,7 @@
         el('cc-close').onclick = closePanel;
         el('cc-q').addEventListener('input', function () { keyword = this.value.trim(); renderList(); });
         el('cc-space-cb').onchange = function () { withSpace = this.checked; renderParts(); };
-        el('cc-undo').onclick = function () { PARTS.pop(); renderParts(); };
+        el('cc-save').onclick = saveAsCard;
         el('cc-clear').onclick = function () { PARTS = []; renderParts(); };
         el('cc-send').onclick = sendNow;
         renderChips();
@@ -172,12 +172,38 @@
         }
         var send = el('cc-send');
         if (send) send.disabled = !PARTS.length;
-        var undo = el('cc-undo');
-        if (undo) undo.disabled = !PARTS.length;
+        var save = el('cc-save');
+        if (save) save.disabled = !PARTS.length;
     }
 
     function joined() {
         return PARTS.join(withSpace ? ' ' : '');
+    }
+
+    function norm(t) {
+        return String(t).trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function saveAsCard() {
+        var text = joined().trim();
+        if (!text) return;
+        var pool = getReplies();
+        if (pool.some(function (t) { return norm(t) === norm(text); })) {
+            alert('这句话已经在字卡库里了，不用再存');
+            return;
+        }
+        try { pool.push(text); } catch (e) { alert('存不进去：' + e.message); return; }
+        // 顺手放进当前选中的分组
+        if (activeGroup) {
+            var g = getGroups().find(function (x) { return x.name === activeGroup; });
+            if (g) { if (!Array.isArray(g.items)) g.items = []; g.items.push(text); }
+        }
+        if (typeof throttledSaveData === 'function') throttledSaveData();
+        if (typeof renderReplyLibrary === 'function') renderReplyLibrary();
+        renderList();
+        if (typeof showNotification === 'function') {
+            showNotification('已存成字卡：' + (text.length > 14 ? text.slice(0, 14) + '…' : text), 'success', 1800);
+        }
     }
 
     function sendNow() {
