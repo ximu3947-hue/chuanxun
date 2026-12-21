@@ -202,11 +202,6 @@
     if (!t || t.length > 26) return null;
     var m = t.match(HEAD_RE);
     if (m) return m[1].trim();
-    // 「【分类】」「== 分类 ==」也认
-    var m2 = t.match(/^【(.{1,20})】$/);
-    if (m2) return m2[1].trim();
-    var m3 = t.match(/^[=＝\-—]{2,}\s*(.{1,20}?)\s*[=＝\-—]{2,}$/);
-    if (m3) return m3[1].trim();
     return null;
   }
 
