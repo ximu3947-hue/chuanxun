@@ -1,0 +1,229 @@
+/* ===== e11 聊天皮肤：粉色 · 手绘 · 星星 ===== */
+body.e11-skin .header,
+body.e11-skin .main-chat-area,
+body.e11-skin .input-area-wrapper,
+body.e11-skin .empty-state {
+  --primary-bg: #fff7f9;
+  --secondary-bg: #ffffff;
+  --text-primary: #5a3b3b;
+  --text-secondary: #a88e92;
+  --border-color: #f6e2e8;
+  --header-bg: #ffffff;
+  --header-bg-rgb: 255, 255, 255;
+  --accent-color: #f19bb3;
+  --accent-color-rgb: 241, 155, 179;
+  --input-area-bg: #fff7f9;
+  --shadow: none;
+  --primary-bg-rgb: 255, 247, 249;
+}
+
+/* 聊天背景：保持原样，不加任何背景图 */
+
+/* ---- 顶栏 ---- */
+body.e11-skin .header {
+  background: #ffffff !important;
+  border-bottom: 0 !important;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 1px 0 #fbe8ee, 0 3px 10px rgba(240,180,200,.08) !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+body.e11-skin .header-inner {
+  padding: 8px 12px 10px;
+  gap: 8px;
+  align-items: center;
+}
+body.e11-skin .header-inner > .user-info:last-child { display: none !important; }
+body.e11-skin .user-info {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+body.e11-skin #partner-avatar-container { order: 1; }
+body.e11-skin #partner-name {
+  order: 2;
+  flex: 0 0 auto;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px !important;
+  font-weight: 500;
+  color: #5a3b3b;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+body.e11-skin #partner-avatar {
+  width: 34px !important;
+  height: 34px !important;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgba(240,170,195,.35);
+}
+body.e11-skin #partner-status {
+  order: 3;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
+  font-size: 11px !important;
+  color: #8bbf9f !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+body.e11-skin #partner-status::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #6cc48c;
+  display: inline-block;
+}
+body.e11-skin #e11-clock { color: #b7a3a8 !important; }
+
+body.e11-skin .header-actions { gap: 2px !important; }
+body.e11-skin .header-actions .action-btn {
+  color: #c9aeb6 !important;
+  font-size: 13px !important;
+  width: 30px; height: 30px;
+  background: transparent;
+}
+
+/* 返回箭头 */
+.e11-back-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid #f3dde4; background: #fff;
+  color: #c58d9e; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; margin-right: 2px;
+}
+.e11-back-btn:active { background: #fdeef2; }
+
+/* 思念的电波 */
+.e11-wave {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 10px; color: #e2b6c3; letter-spacing: 2px;
+  padding: 6px 0 2px;
+  user-select: none;
+}
+.e11-wave::before,
+.e11-wave::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-image: linear-gradient(to right, #f3d9e1 50%, transparent 0);
+  background-size: 6px 1px;
+  background-repeat: repeat-x;
+}
+
+/* ---- 气泡：完全保持原样，不做任何改动 ---- */
+
+/* 名字标签 */
+.e11-sender-tag {
+  font-size: 11px;
+  color: #e2839c;
+  letter-spacing: .5px;
+  margin: 0 6px 3px;
+}
+body.e11-skin .message-wrapper.received .e11-sender-tag { align-self: flex-start; }
+
+/* 时间 / 已读 */
+body.e11-skin .message-meta { color: #c6b0b5 !important; opacity: 1 !important; }
+body.e11-skin .read-receipt.read { color: #ef9db4 !important; }
+
+/* 日期分隔 */
+body.e11-skin .date-divider,
+body.e11-skin .time-divider {
+  color: #c6b0b5 !important;
+}
+
+/* 头像 */
+body.e11-skin .message-avatar {
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(240,170,195,.28);
+}
+
+/* ---- 输入区 ---- */
+body.e11-skin .input-area {
+  border-top: 0 !important;
+  background: transparent !important;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+body.e11-skin .message-input {
+  background: #fff !important;
+  border: 1px solid #f7dfe6 !important;
+  border-radius: 22px !important;
+  color: #5a3b3b !important;
+  padding: 11px 16px !important;
+  box-shadow: 0 1px 4px rgba(240,180,200,.14);
+}
+body.e11-skin .message-input::placeholder { color: #d6c0c6 !important; }
+body.e11-skin .message-input:focus { border-color: #f5b6c8 !important; }
+
+body.e11-skin #sticker-add-btn,
+body.e11-skin #send-btn {
+  border-radius: 50% !important;
+}
+body.e11-skin #send-btn {
+  background: #f7a8c0 !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(247,168,192,.45);
+}
+body.e11-skin #sticker-add-btn {
+  background: #fde6ec !important;
+  color: #d98da3 !important;
+}
+
+/* 系统消息（查岗等） */
+body.e11-skin .system-message {
+  color: #b79a9f !important;
+}
+body.e11-skin .system-message .system-text,
+body.e11-skin .system-message span { color: #b79a9f; }
+
+/* 聊天页用返回箭头，收掉悬浮首页键 */
+body.e11-skin #e11-home-btn { display: none !important; }
+
+/* 输入区图标改粉 */
+body.e11-skin .input-buttons .action-btn,
+body.e11-skin .input-buttons button {
+  color: #d3a3b1 !important;
+  background-color: #fdeef2 !important;
+}
+body.e11-skin .input-buttons button i { color: #d3a3b1 !important; }
+body.e11-skin .input-buttons svg { fill: #d3a3b1; }
+
+/* 头栏图标收紧：只留会话和设置 */
+body.e11-skin .header-inner { padding-right: 4px; }
+body.e11-skin .header-actions .action-btn {
+  width: 26px !important; height: 26px !important;
+  font-size: 12px !important;
+}
+body.e11-skin #group-chat-btn,
+body.e11-skin #daily-greeting-btn,
+body.e11-skin #theme-toggle { display: none !important; }
+body.e11-skin #partner-status { max-width: 30vw !important; font-size: 10.5px !important; }
+body.e11-skin #e11-clock { font-size: 9.5px !important; }
+
+/* 输入区所有小按钮统一粉色 */
+body.e11-skin .input-btn {
+  color: #d3a3b1 !important;
+  background-color: #fdeef2 !important;
+  border: 1px solid #f9e2e9 !important;
+}
+body.e11-skin .input-btn i { color: #d3a3b1 !important; }
+body.e11-skin #send-btn {
+  background-color: #f7a8c0 !important;
+  border-color: #f7a8c0 !important;
+}
+body.e11-skin #send-btn i { color: #fff !important; }
+
+body.e11-skin .input-area > button:not(#send-btn),
+body.e11-skin .input-area .input-btn:not(#send-btn) {
+  background-color: #fdeef2 !important;
+  color: #d3a3b1 !important;
+  border: 1px solid #f9e2e9 !important;
+  border-radius: 50% !important;
+}
+body.e11-skin .input-area > button:not(#send-btn) i { color: #d3a3b1 !important; }
