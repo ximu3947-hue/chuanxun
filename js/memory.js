@@ -160,6 +160,16 @@
             .sort(function (a, b) { return b.c - a.c; }).slice(0, 12);
         var fav = Object.keys(favoriteSet());
         var days = daysTogether();
+        var fu = (typeof window.__followups === 'function') ? window.__followups() : [];
+        var fuHtml = fu.length
+            ? '' + fu.slice().sort(function (a, b) { return String(a.day).localeCompare(String(b.day)); }).map(function (x) {
+                return '<div style="display:flex;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(0,0,0,.04);align-items:flex-start;">' +
+                    '<span style="color:' + (x.asked ? '#c9c4bc' : 'var(--accent-color,#b48c64)') + ';font-size:12px;min-width:52px;">' + String(x.day).replace(/^\d+-(\d+)-(\d+)$/, '$1/$2') + '</span>' +
+                    '<span style="flex:1;' + (x.asked ? 'opacity:.5;' : '') + '">' + x.event + '　<span style="color:#aaa;font-size:11px;">「' + x.src.replace(/</g, '&lt;') + '」</span></span>' +
+                    '<span style="color:#c9c4bc;font-size:11px;">' + (x.asked ? '问过了' : '还没问') + '</span>' +
+                    '</div>';
+            }).join('')
+            : '<div style="color:#aaa;font-size:12px;padding:10px 2px;">还没记住你提过的事<br><span style="font-size:11px;">跟他说「明天要考试」试试</span></div>';
 
         var mask = document.createElement('div');
         mask.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;';
@@ -170,7 +180,9 @@
             '<div style="padding:12px;border-radius:12px;background:rgba(var(--accent-color-rgb,180,140,100),.08);margin-bottom:12px;">' +
             '已经认识 <b style="color:var(--accent-color,#b48c64);font-size:15px;">' + days + '</b> 天　·　收藏过 <b style="color:var(--accent-color,#b48c64);">' + fav.length + '</b> 句' +
             '</div>' +
-            (top.length ? '<div style="font-size:11px;color:#999;margin:0 0 6px 2px;">最常出现的句子</div>' +
+            '<div style="font-size:11px;color:#999;margin:4px 0 6px 2px;">记着你的事</div>' + fuHtml +
+            '<div style="font-size:11px;color:#999;margin:16px 0 6px 2px;">最常出现的句子</div>' +
+            (top.length ? '' +
                 top.map(function (x) {
                     return '<div style="display:flex;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(0,0,0,.04);"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + x.t.replace(/</g, '&lt;') + '</span><span style="color:#bbb;font-size:12px;">×' + x.c + '</span></div>';
                 }).join('')
